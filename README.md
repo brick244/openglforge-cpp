@@ -1,9 +1,9 @@
 # openglforge-cpp
 
-![License: GPL v3](https://shields.io)
-![C++20](https://shields.io)
-![OpenGL](https://shields.io)
-![CMake](https://shields.io)
+![License: GPL v3](https://shields.io/badge/License-GPLv3-blue.svg)
+![C++20](https://shields.io/badge/C%2B%2B-20-00599C?logo=c%2B%2B&logoColor=white)
+![OpenGL](https://shields.io/badge/OpenGL-3.3%20Core-5586A4?logo=opengl&logoColor=white)
+![CMake](https://shields.io/badge/CMake-3.20%2B-064F8C?logo=cmake&logoColor=white)
 
 A lightweight, modular C++20 utility library and build-time asset toolkit for **OpenGL 3.3 Core** graphics development.
 
