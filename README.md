@@ -102,7 +102,7 @@ int main()
         // Render loop
         while (!glfwWindowShouldClose(window))
         {
-            shader.use();
+            shader.Use();
             // Draw your VAO here...
 
             glfwSwapBuffers(window);
