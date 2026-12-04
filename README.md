@@ -10,6 +10,7 @@ A lightweight, modular C++20 utility library and build-time asset toolkit for **
 Designed with a low-level, zero-overhead mindset: `openglforge-cpp` handles shader compilation/linking checks, RAII GPU resource cleanup, and automatic build-time GLSL embedding directly into your C++ executable.
 
 ---
+> **Note:** This is a personal learning project built while exploring OpenGL 3.3 Core, modern C++20, and CMake. Feedback, suggestions, and code reviews are very welcome!
 
 ## Features
 
