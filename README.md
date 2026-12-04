@@ -19,7 +19,7 @@ Designed with a low-level, zero-overhead mindset: `openglforge-cpp` handles shad
 - **Bundled GLAD (OpenGL 3.3 Core):** Ready to compile out-of-the-box without external loader setup.
 
 ---
-
+![openglforge-cpp demo](assets/screenshot.png)
 ## Quick Start Tutorial
 
 ### 1. Project Structure
