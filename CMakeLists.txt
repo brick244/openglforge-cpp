@@ -8,7 +8,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 file(GLOB_RECURSE GLF_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
 # Libreria principale openglforge (include anche glad.c)
-add_library(openglforge STATIC ${GLF_SOURCES} src/glad.c)
+add_library(openglforge STATIC ${GLF_SOURCES} src/glad.c
+        include/openglforge/VertexBuffer.hpp
+        include/openglforge/openglforge.hpp
+        src/VertexBuffer.cpp
+        include/openglforge/VertexArray.hpp
+        src/VertexArray.cpp
+        include/openglforge/VertexArray.hpp)
 
 target_include_directories(openglforge PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
