@@ -145,7 +145,7 @@ void main()
 ## Roadmap
 
 - [x] RAII `Shader` wrapper & build-time `shader_packer`
-- [ ] `VertexBuffer`, `IndexBuffer` (EBO), and `VertexArray` (VAO) abstractions
+- [x] `VertexBuffer`, `IndexBuffer` (EBO), and `VertexArray` (VAO) abstractions
 - [ ] `Texture2D` loader with `stb_image`
 - [ ] `Framebuffer` wrapper for off-screen rendering & ImGui viewports
 
