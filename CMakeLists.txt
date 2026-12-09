@@ -1,45 +1,68 @@
-cmake_minimum_required(VERSION 3.20)
-project(openglforge-cpp VERSION 0.1.0 LANGUAGES C CXX)
+cmake_minimum_required(VERSION 3.26)
+project(openglforge VERSION 0.2.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
-file(GLOB_RECURSE GLF_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+add_executable(shader_packer tools/shader_packer.cpp)
+target_compile_features(shader_packer PRIVATE cxx_std_20)
 
-# Libreria principale openglforge (include anche glad.c)
-add_library(openglforge STATIC ${GLF_SOURCES} src/glad.c)
+file(GLOB_RECURSE GLF_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 
-target_include_directories(openglforge PUBLIC
+add_library(openglforge STATIC ${GLF_SOURCES})
+add_library(openglforge::openglforge ALIAS openglforge)
+
+target_include_directories(openglforge
+    PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
 )
 
-target_compile_options(openglforge PRIVATE
-        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall -Wextra -Wpedantic>
-)
+if(EXISTS "${CMAKE_SOURCE_DIR}/include")
+    target_include_directories(openglforge PUBLIC "${CMAKE_SOURCE_DIR}/include")
+endif()
 
-add_library(openglforge::openglforge ALIAS openglforge)
+find_package(OpenGL REQUIRED)
+target_link_libraries(openglforge PUBLIC OpenGL::GL)
 
-# Eseguibile indipendente per impacchettare gli shader
-add_executable(shader_packer tools/shader_packer.cpp)
+function(_openglforge_auto_setup)
+    get_directory_property(ALL_TARGETS DIRECTORY "${CMAKE_SOURCE_DIR}" BUILDSYSTEM_TARGETS)
 
-# Funzione automatica per i progetti che usano openglforge
-function(openglforge_pack_shaders TARGET_NAME SHADER_DIR)
-    set(GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
-    set(GENERATED_HEADER "${GENERATED_DIR}/generated_shaders.hpp")
+    foreach(target IN LISTS ALL_TARGETS)
+        get_target_property(TYPE ${target} TYPE)
+        if(TYPE STREQUAL "EXECUTABLE")
+            get_target_property(LIBS ${target} LINK_LIBRARIES)
+            if("openglforge" IN_LIST LIBS OR "openglforge::openglforge" IN_LIST LIBS)
 
-    file(GLOB GLSL_FILES CONFIGURE_DEPENDS "${SHADER_DIR}/*.glsl")
+                set(GENERATED_DIR "${CMAKE_BINARY_DIR}/generated/${target}")
+                set(GENERATED_HEADER "${GENERATED_DIR}/ShaderSources.hpp")
 
-    add_custom_command(
-            OUTPUT "${GENERATED_HEADER}"
-            COMMAND shader_packer "${SHADER_DIR}" "${GENERATED_HEADER}"
-            DEPENDS shader_packer ${GLSL_FILES}
-            COMMENT "Packing GLSL shaders into ${GENERATED_HEADER}"
-            VERBATIM
-    )
+                file(GLOB_RECURSE GLSL_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/glsl/*.glsl")
 
-    add_custom_target(${TARGET_NAME}_pack_shaders DEPENDS "${GENERATED_HEADER}")
-    add_dependencies(${TARGET_NAME} ${TARGET_NAME}_pack_shaders)
-    target_include_directories(${TARGET_NAME} PRIVATE "${GENERATED_DIR}")
+                add_custom_command(
+                    OUTPUT "${GENERATED_HEADER}"
+                    COMMAND ${CMAKE_COMMAND} -E make_directory "${GENERATED_DIR}"
+                    COMMAND $<TARGET_FILE:shader_packer> "${CMAKE_SOURCE_DIR}/glsl" "${GENERATED_HEADER}"
+                    DEPENDS shader_packer ${GLSL_FILES}
+                    COMMENT "[openglforge] Packing GLSL shaders into ${GENERATED_HEADER}"
+                )
+
+                target_sources(${target} PRIVATE "${GENERATED_HEADER}")
+                target_include_directories(${target} PRIVATE "${GENERATED_DIR}")
+
+                if(EXISTS "${CMAKE_SOURCE_DIR}/assets" AND NOT TARGET ${target}_copy_assets)
+                    add_custom_target(${target}_copy_assets ALL
+                        COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+                            "${CMAKE_SOURCE_DIR}/assets"
+                            "$<TARGET_FILE_DIR:${target}>/assets"
+                        COMMENT "[openglforge] Syncing assets to $<TARGET_FILE_DIR:${target}>/assets"
+                    )
+                    add_dependencies(${target} ${target}_copy_assets)
+                endif()
+
+            endif()
+        endif()
+    endforeach()
 endfunction()
+
+cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _openglforge_auto_setup)
