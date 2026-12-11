@@ -11,7 +11,9 @@ Designed with a low-level, zero-overhead mindset: `openglforge-cpp` provides mov
 
 ---
 > **Note:** This is a personal learning project built while exploring OpenGL 3.3 Core, modern C++20, and CMake. Feedback, suggestions, and code reviews are very welcome!
-
+>  **Project Status — Officially Complete (`v1.0.0`):**
+> `openglforge-cpp` is now **officially finished** and has reached all of its planned goals! Thank you to everyone who checked out the project, left feedback, or followed its development. Moving forward, I will be focusing on deepening my C++ knowledge and transitioning to **WebGPU** in C++ to build modern 3D graphics engines.
+> 
 ## Features
 
 - **Zero-Overhead Move-Only RAII Wrappers (`namespace glf`):** Clean abstractions for `Shader`, `VertexArray` (VAO), `VertexBuffer` (VBO), `IndexBuffer` (EBO), `Texture2D`, and `Framebuffer` (FBO) following the C++20 Rule of 5 (`glDelete*` on destruction, move-enabled, copy-disabled).
